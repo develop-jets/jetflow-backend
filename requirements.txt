@@ -1,0 +1,14 @@
+Django>=4.2
+djangorestframework
+django-cors-headers
+gunicorn
+psycopg[binary]   # for Postgres driver
+python-dotenv
+pyjwt
+dj-database-url
+supabase
+temporalio
+whitenoise
+channels
+channels_redis
+daphne

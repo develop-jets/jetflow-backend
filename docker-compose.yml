@@ -1,0 +1,52 @@
+services:
+  redis:
+    image: redis:7
+    ports:
+      - "6379:6379"
+  web:
+    build:
+      context: .
+      dockerfile: dockerfile
+    image: jetflow-control-plane-web:latest
+    container_name: jetflow-web
+    restart: unless-stopped
+    env_file:
+      - .env
+    ports:
+      - "8000:8000"
+    volumes:
+      - .:/app
+    environment:
+      - REDIS_HOST=redis
+      - TEMPORAL_ADDRESS=temporal:7233
+    depends_on:
+      - temporal
+
+  temporal:
+    image: temporalio/temporal:latest
+    container_name: temporal
+    ports:
+      - "7233:7233"
+      - "8233:8233"
+    command: server start-dev --ip 0.0.0.0
+    restart: unless-stopped
+
+  temporal-worker:
+    build:
+      context: .
+    container_name: temporal-worker
+    command: python -m api.workflows.worker
+    depends_on:
+      - web
+      - temporal
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - .:/app
+    env_file:
+      - .env
+    environment:
+      - REDIS_HOST=redis
+      - TEMPORAL_ADDRESS=temporal:7233
+
+volumes:
+  pgdata:
